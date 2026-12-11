@@ -3,6 +3,14 @@
 All notable changes to FastHydrology are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
+## [Unreleased]
+### Fixed
+- K24 `masked_mean` (coupling-kernel thickness, `g_mean` convergence scale) gives the same
+  result for any number of OpenMP threads: column sums in fixed order instead of an OpenMP
+  `reduction(+)`, whose order depended on the thread count. `k24_synth` with
+  `k24_coupling_length_kamb86 = 10`: bit-identical on 1 and 4 threads (before: ~1100 values
+  per field differed).
+
 ## [v0.4] - 2026-10-23
 ### Added
 - K24 bed hardness `kappa` (fesmc/FastHydrology#7): `k24_substrate_type = 3` (MIXED_SMOOTH)
