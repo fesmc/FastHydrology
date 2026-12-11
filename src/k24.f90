@@ -996,24 +996,35 @@ contains
     ! Masked reductions (mirroring grid.jl's masked_* helpers)
     ! ============================================================
     function masked_mean(field, mask) result(m)
+        ! The sum is the same for any number of OpenMP threads: each column j
+        ! is summed in i order, then the column sums in j order.
         implicit none
         real(dp), intent(IN) :: field(:,:), mask(:,:)
         real(dp) :: m
         integer  :: i, j, nx, ny, cnt
         real(dp) :: s
+        real(dp), allocatable :: s_col(:)
+        integer,  allocatable :: n_col(:)
 
         nx = size(field,1); ny = size(field,2)
-        s = 0.0_dp; cnt = 0
-        !$omp parallel do default(shared) private(i,j) reduction(+:s,cnt) schedule(static)
+        allocate(s_col(ny), n_col(ny))
+        !$omp parallel do default(shared) private(i,j) schedule(static)
         do j = 1, ny
+            s_col(j) = 0.0_dp; n_col(j) = 0
             do i = 1, nx
                 if (mask(i,j) == 1.0_dp) then
-                    s   = s + field(i,j)
-                    cnt = cnt + 1
+                    s_col(j) = s_col(j) + field(i,j)
+                    n_col(j) = n_col(j) + 1
                 end if
             end do
         end do
         !$omp end parallel do
+
+        s = 0.0_dp; cnt = 0
+        do j = 1, ny
+            s   = s + s_col(j)
+            cnt = cnt + n_col(j)
+        end do
 
         ! DEVIATION: Julia returns NaN for an empty mask. 0 keeps a
         ! fully-floating domain finite.
