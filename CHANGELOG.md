@@ -4,6 +4,8 @@ All notable changes to FastHydrology are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning is [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [v0.4.1] - 2026-12-13
 ### Fixed
 - K24 `masked_mean` (coupling-kernel thickness, `g_mean` convergence scale) gives the same
   result for any number of OpenMP threads: column sums in fixed order instead of an OpenMP
